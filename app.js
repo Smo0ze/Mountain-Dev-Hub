@@ -17,7 +17,33 @@ grid([card(line(h('Текущий этап'),link(1,'Все этапы'))+'<br>'
 grid([metric(6,'Породы',D.rocks.length+' / 9','Типов породы'),metric(4,'Логистика',counts[1]-1+' / 12','Без карманов'),metric(5,'Дробилки',counts[2]+' / 5','Ступеней'),metric(14,'Симуляция',range(r.map(x=>x.sec/3600),x=>num(+x.toFixed(1)))+' ч','Цель 10–15 ч',7)],'stats')+
 grid([card(h('Что дальше')+p('Завершено — '+D.focus.done+'')+p('Сейчас — '+D.focus.now+'')+p('Далее — '+D.focus.next+'')+link(12)),card(line(h('Последний кадр'),link(10))+photo(D.focus.shot)+p(D.gallery.find(x=>x[0]==D.focus.shot)?.[1]||na))],'pair')}
 function roadmap(){
- filter(['Все этапы',...tags],null,a=>grid(D.stages.map((x,j)=>a<0||stageStatus(x)==a?card(stage(j)):'').filter(Boolean)))
+ const timeline=D.versions.map(([v,date,description,limit,test,t,r,c,f,img])=>{
+  const item=D.history[v]
+  if(item)return {v,date,test,description,parts:[...item,item[2].split('|').length,img]}
+  return {v,date,test,description,parts:D.stages[Number(v.split('.')[2])]}
+ })
+ D.stages.forEach((parts,i)=>{const v='0.4.'+i;if(!timeline.some(x=>x.v===v))timeline.push({v,parts})})
+ const eras=['Начало','Облик игры','Руки и прогрессия','Системы 0.4']
+ filter(['Все статусы',...tags],['Все главы',...eras],(state,era)=>{
+  let last=-1,html=''
+  timeline.forEach(({v,date,test,description,parts},i)=>{
+   const group=v.startsWith('0.4.')?3:v.startsWith('0.35')?2:v.startsWith('0.3')?1:0
+   const status=stageStatus(parts)
+   if(state>=0&&state!==status||era>=0&&era!==group)return
+   if(group!==last){html+=title(eras[group]);last=group}
+   const [name,goal,tasks,n,pic]=parts,arr=tasks.split('|'),future=!date
+   const steps=join(arr.map((x,j)=>'<div class="step">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))
+   const visual=pic?'<div class="visual">'+photo(pic)+(future?tag('Концепт · ИИ',1):'')+'</div>':''
+   html+='<section class="milestone '+(v===D.version?'current':'')+'"><div class="stamp"><strong>v'+v+'</strong>'+(date?'<small>'+date+'</small>':'')+'</div><div class="card">'+line(h(name),tag(tags[status],status?status===2?1:2:0))+
+   '<div class="milestone-body"><div>'+p(goal)+steps+(future?'':p('Проверка · '+test))+
+   (v===D.version?'<progress max="'+arr.length+'" value="'+n+'"></progress>'+p(n+' из '+arr.length+' задач'):'')+
+   '<small>'+(i?'После v'+timeline[i-1].v:'Старт проекта')+'</small></div>'+visual+'</div></div></section>'
+  })
+  return html||p('В этой выборке этапов нет')
+ })
+ out.insertAdjacentHTML('afterbegin','<div class="maphead">'+h('От первого камня до промышленной добычи')+p('Выпущено версий — '+D.versions.length+' · Текущая версия '+D.version+' · Будущие этапы показаны без сроков.')+'<button id="now">К текущей версии ↓</button> <button id="plans">Планы и концепты</button></div>')
+ $('#now').onclick=()=>{$('#f').value=0;$('#g').value=0;$('#f').onchange();$('.current')?.scrollIntoView({block:'center'})}
+ $('#plans').onclick=()=>{$('#f').value=4;$('#g').value=0;$('#f').onchange()}
 }
 function stageStatus(x){return x[5]??(x[3]==x[2].split('|').length?0:x[3]?2:3)}
 function checks(){return join(D.checks.map(([t,ok])=>'<div class="row">'+t+tag(ok==null?na:ok?'Пройдено':'Проверить',ok?0:1)+'</div>'))}
@@ -68,7 +94,7 @@ let el=e.target.closest('button,a,img')||e.target,a=el.dataset
 if(!el.closest('aside')&&el.id!='menu'||el.closest('nav'))document.body.classList.remove('open')
 if(el==modal||el.classList.contains('close')||el.closest('dialog a'))modal.close()
 if(el.getAttribute?.('href')?.startsWith('#gear-')){e.preventDefault();$('#product1-'+el.getAttribute('href').slice(6))?.scrollIntoView({block:'center'});return}
-if(a.photo)pop('<img src="media/'+a.photo+'.webp" alt="Увеличенное изображение">')
+if(a.photo)pop((D.gallery.some(x=>x[0]==a.photo&&x[2]==6)?tag("Концепт · Художественное предложение",1):"")+'<img src="media/'+a.photo+'.webp" alt="Увеличенное изображение">')
 if(a.slide){hero=(hero+4+Number(a.slide))%4;out.innerHTML=home()}
 if(a.copy!==undefined){let t=tl.map((k,j)=>k+' — '+(D.tasks[a.copy][j]??na)).join('\n')
 try{await navigator.clipboard.writeText(t)}catch{let n=document.createElement('textarea');document.body.append(n);n.value=t;n.select();let ok=document.execCommand('copy');n.remove();if(!ok){pop('Выделите текст для копирования<br><textarea></textarea>');$('dialog textarea').value=t;return}}
@@ -80,7 +106,7 @@ let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').inner
 window.onhashchange=render
 async function init(){
 if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
-else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json').then(r=>r.json()))))
+else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=16').then(r=>r.json()))))
 $('#date').textContent='Обновлено '+D.versions.at(-1)[1]
 render()}
 init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
