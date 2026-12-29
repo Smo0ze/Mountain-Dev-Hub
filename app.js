@@ -8,7 +8,7 @@ const join=a=>a.join(''),num=v=>typeof v=='number'?v.toLocaleString('ru-RU'):v??
 const money=x=>'$'+num(x),benchNames={start:'Старт',crawler:'Транспорт',chisel:'Добыча',unload:'Разгрузка'}
 function chart(labels,vals){return vals.length?'<div class="chart">'+join(vals.map((n,i)=>'<div class="bar" style="height:'+Math.max(3,83*n/Math.max(...vals))+'%"><strong>'+num(n)+'</strong><span>'+labels[i]+'</span></div>'))+'</div>':p(na)}
 function stage(i){let [name,goal,tasks,n,pic]=D.stages[i],a=tasks.split('|'),status=stageStatus(D.stages[i])
-return line(h('0.4.'+i+' ・ '+name),tag(tags[status],status?status==2?1:2:0))+p(goal)+'<progress max="'+a.length+'" value="'+n+'"></progress>'+line('<small>'+n+' из '+a.length+' задач</small>','<b>'+Math.round(n*100/a.length)+'%</b>')+join(a.map((x,j)=>'<div class="task">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))+p(i?'После v0.4.'+(i-1):'Основа серии v0.4')+photo(pic)}
+return line(h(D.stageIds[i]+' ・ '+name),tag(tags[status],status?status==2?1:2:0))+p(goal)+'<progress max="'+a.length+'" value="'+n+'"></progress>'+line('<small>'+n+' из '+a.length+' задач</small>','<b>'+Math.round(n*100/a.length)+'%</b>')+join(a.map((x,j)=>'<div class="task">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))+p(i?'После v'+D.stageIds[i-1]:'Основа серии v0.4')+photo(pic)}
 function home(){
 let [id,caption]=D.gallery.filter(x=>['ridge','valley','shop','mining'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
 return '<div class="hero"><img data-photo="'+id+'" alt="'+caption+'" src="media/'+id+'.webp" srcset="media/'+id+'-sm.webp 720w,media/'+id+'.webp 1920w" sizes="(max-width:820px) 100vw,80vw"><div class="line">'+tag('●　v'+D.version)+'<span class="over">'+D.stages[D.focus.stage][0]+'</span></div><h1>A Game About<br>Removing a Mountain</h1><div>'+D.focus.status+'</div><a href="#roadmap">Дорожная карта　→</a><div class="controls"><small>0'+(hero+1)+' / 04</small><button aria-label="Назад" data-slide="-1">‹</button><button aria-label="Вперёд" data-slide="1">›</button></div></div>'+
@@ -20,9 +20,9 @@ function roadmap(){
  const timeline=D.versions.map(([v,date,description,limit,test,t,r,c,f,img])=>{
   const item=D.history[v]
   if(item)return {v,date,test,description,parts:[...item,item[2].split('|').length,img]}
-  return {v,date,test,description,parts:D.stages[Number(v.split('.')[2])]}
+  return {v,date,test,description,parts:D.stages[D.stageIds.indexOf(v)]}
  })
- D.stages.forEach((parts,i)=>{const v='0.4.'+i;if(!timeline.some(x=>x.v===v))timeline.push({v,parts})})
+ D.stages.forEach((parts,i)=>{const v=D.stageIds[i];if(!timeline.some(x=>x.v===v))timeline.push({v,parts,...(i===5?{date:D.versions.find(x=>x[0]==='0.4.3.1')[1],test:'Аудит в составе выпуска. Интеграций нет.'}:{})})})
  const eras=['Начало','Облик игры','Руки и прогрессия','Системы 0.4']
  filter(['Все статусы',...tags],['Все главы',...eras],(state,era)=>{
   let last=-1,html=''
@@ -31,7 +31,7 @@ function roadmap(){
    const status=stageStatus(parts)
    if(state>=0&&state!==status||era>=0&&era!==group)return
    if(group!==last){html+=title(eras[group]);last=group}
-   const [name,goal,tasks,n,pic]=parts,arr=tasks.split('|'),future=!date
+   const [name,goal,tasks,n,pic]=parts,arr=tasks.split('|'),future=!date&&status===3
    const steps=join(arr.map((x,j)=>'<div class="step">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))
    const visual=pic?'<div class="visual">'+photo(pic)+(future?tag('Концепт · ИИ',1):'')+'</div>':''
    html+='<section class="milestone '+(v===D.version?'current':'')+'"><div class="stamp"><strong>v'+v+'</strong>'+(date?'<small>'+date+'</small>':'')+'</div><div class="card">'+line(h(name),tag(tags[status],status?status===2?1:2:0))+
@@ -106,7 +106,7 @@ let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').inner
 window.onhashchange=render
 async function init(){
 if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
-else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=16').then(r=>r.json()))))
+else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=17').then(r=>r.json()))))
 $('#date').textContent='Обновлено '+D.versions.at(-1)[1]
 render()}
 init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
