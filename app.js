@@ -1,0 +1,86 @@
+const $=q=>document.querySelector(q),out=$('article'),modal=$('dialog'),na='Нет данных'
+const pages='Обзор|Дорожная карта|Механики|Инструменты|Логистика|Дробилка|Гора и породы|Экономика|Ошибки и тесты|Версии|Галерея|Решения|Задания Codex'.split('|'),ids='home roadmap mechanics tools logistics crusher mountain economy bugs versions gallery decisions codex'.split(' ')
+const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15','M3 7l9-4 9 4-9 5zM3 12l9 5 9-5M3 17l9 5 9-5','M4 20L16 8m-8-4q10-2 12 10l-6-6zM3 19l2 2','M2 5h12v12H2zM14 10h4l4 4v3h-8M6 17a2 2 0 1 0 .1 0m12 0a2 2 0 1 0 .1 0','M3 4h18l-6 9v6l-6 2v-8zM7 9h10','M1 20L10 4l5 8 3-4 5 12zM7 10l3 2 3-2','M3 20V4m0 16h18M6 15l5-6 4 3 6-8','M12 3L2 21h20zM12 10v4m0 3v.1','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2','M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8h.1','M5 3h14v18H5zM9 8h6M9 12h6M9 16h3','M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18','M3 18a10 10 0 1 1 18 0zM12 15l5-6','M3 11a9 9 0 1 0 .1-1M12 6v6l4 2']
+const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
+const tags=['Реализовано','В разработке','Требует тестирования','Запланировано','Отложено','Отменено'],cats='Передвижение|Добыча|Инструменты|Инвентарь|Логистика|Дробилка|Экономика|Автоматизация|Гора и породы|Анимации|Звуки|Интерфейс|Сохранения|Достижения|Дерево навыков'.split('|'),gc='Окружение|Гора|Инструменты|Руки и анимации|Дробилка|Интерфейс|Концепт-арты|Забавные ошибки разработки'.split('|')
+let D,hero=0
+const join=a=>a.join(''),num=v=>typeof v=='number'?v.toLocaleString('ru-RU'):v??na,card=t=>'<section class="card">'+t+'</section>',grid=(a,c='grid')=>'<div class="'+c+'">'+(join(a)||'<p>'+na+'</p>')+'</div>',line=(a,b)=>'<div class="line">'+a+b+'</div>',h=x=>'<h3>'+x+'</h3>',p=x=>'<p>'+x+'</p>',title=x=>'<h2 class="section">'+x+'</h2>',link=(i,t)=>'<a class="link" href="#'+ids[i]+'">'+(t||pages[i])+' ↗</a>',tag=(t,n=0)=>'<span class="tag '+(['','orange','grey'][n])+'">'+t+'</span>',fields=o=>'<dl>'+join(Object.entries(o).map(([k,v])=>'<dt>'+k+'</dt><dd>'+num(v)+'</dd>'))+'</dl>',photo=(id,small=true)=>id?'<img loading="lazy" class="shot" data-photo="'+id+'" alt="'+(D.gallery.find(x=>x[0]==id)?.[1]||'Предметная съёмка')+'" src="media/'+id+(small&&!id.startsWith('p')?'-sm':'')+'.webp">':'',select=(id,opts,val=0)=>'<select aria-label="'+opts[0]+'" id="'+id+'">'+join(opts.map((x,i)=>'<option value="'+i+'" '+(i==val?'selected':'')+'>'+x+'</option>'))+'</select>',sec=n=>Math.floor(n/60)+' мин '+n%60+' с',metric=(i,t,v,s,to=i)=>'<a href="#'+ids[to]+'" class="card">'+line(t,icon(i))+'<span class="metric">'+v+'</span><span class="muted">'+s+'</span></a>',range=(a,f=num)=>a.length?f(Math.min(...a))+'–'+f(Math.max(...a)):na
+const money=x=>'$'+num(x),benchNames={start:'Старт',crawler:'Транспорт',chisel:'Добыча',unload:'Разгрузка'}
+function chart(labels,vals){return vals.length?'<div class="chart">'+join(vals.map((n,i)=>'<div class="bar" style="height:'+Math.max(3,83*n/Math.max(...vals))+'%"><strong>'+num(n)+'</strong><span>'+labels[i]+'</span></div>'))+'</div>':p(na)}
+function stage(i){let [name,goal,tasks,n,pic]=D.stages[i],a=tasks.split('|'),status=stageStatus(D.stages[i])
+return line(h('0.4.'+i+' ・ '+name),tag(tags[status],status?status==2?1:2:0))+p(goal)+'<progress max="'+a.length+'" value="'+n+'"></progress>'+line('<small>'+n+' из '+a.length+' задач</small>','<b>'+Math.round(n*100/a.length)+'%</b>')+join(a.map((x,j)=>'<div class="task">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))+p(i?'После v0.4.'+(i-1):'Основа серии v0.4')+photo(pic)}
+function home(){
+let [id,caption]=D.gallery.filter(x=>['ridge','valley','shop','mining'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
+return '<div class="hero"><img data-photo="'+id+'" alt="'+caption+'" src="media/'+id+'.webp" srcset="media/'+id+'-sm.webp 720w,media/'+id+'.webp 1920w" sizes="(max-width:820px) 100vw,80vw"><div class="line">'+tag('●　v'+D.version)+'<span class="over">'+D.stages[D.focus.stage][0]+'</span></div><h1>A Game About<br>Removing a Mountain</h1><div>'+D.focus.status+'</div><a href="#roadmap">Дорожная карта　→</a><div class="controls"><small>0'+(hero+1)+' / 04</small><button aria-label="Назад" data-slide="-1">‹</button><button aria-label="Вперёд" data-slide="1">›</button></div></div>'+
+grid([metric(6,'Участки горы',num(D.cells),'Цель 30 000'),metric(3,'Инструменты',counts[0]-1+' / 15','Без голых рук'),metric(2,'Механики',D.mechanics.filter(x=>x[3]).length,'Реализовано в каталоге'),metric(8,'Открытые баги',open,'В журнале ошибок')],'stats')+
+grid([card(line(h('Текущий этап'),link(1,'Все этапы'))+'<br>'+stage(D.focus.stage)),card(line(h('Производительность'),link(8,'Тесты'))+p('RTX 3050 Ti Laptop · 1080p · цель 60 FPS')+'<span class="metric">'+range(fps,Math.round)+' FPS</span>'+chart(D.bench.map(x=>benchNames[x[0]]),fps.map(Math.round))+p('Средние значения отдельных замеров по 3,2 с')+checks())],'pair')+
+grid([metric(6,'Породы',D.rocks.length+' / 9','Типов породы'),metric(4,'Логистика',counts[1]-1+' / 12','Без карманов'),metric(5,'Дробилки',counts[2]+' / 5','Ступеней'),metric(14,'Симуляция',range(r.map(x=>x.sec/3600),x=>num(+x.toFixed(1)))+' ч','Цель 10–15 ч',7)],'stats')+
+grid([card(h('Что дальше')+p('Завершено — '+D.focus.done+'')+p('Сейчас — '+D.focus.now+'')+p('Далее — '+D.focus.next+'')+link(12)),card(line(h('Последний кадр'),link(10))+photo(D.focus.shot)+p(D.gallery.find(x=>x[0]==D.focus.shot)?.[1]||na))],'pair')}
+function roadmap(){
+ filter(['Все этапы',...tags],null,a=>grid(D.stages.map((x,j)=>a<0||stageStatus(x)==a?card(stage(j)):'').filter(Boolean)))
+}
+function stageStatus(x){return x[5]??(x[3]==x[2].split('|').length?0:x[3]?2:3)}
+function checks(){return join(D.checks.map(([t,ok])=>'<div class="row">'+t+tag(ok==null?na:ok?'Пройдено':'Проверить',ok?0:1)+'</div>'))}
+function filter(a,b,fn){out.innerHTML='<div class="controls">'+select('f',a)+(b?select('g',b):'')+'</div><div id="result"></div>';function update(){$('#result').innerHTML=fn(+$('#f').value-1,b?+$('#g').value-1:-1)}$('#f').onchange=update;if(b)$('#g').onchange=update;update()}
+function mechanics(){filter(['Все категории',...cats],['Все статусы',...tags,'Идея'],(a,b)=>grid(D.mechanics.map(([k,n,t,v,test,lim,img,type])=>{let s=tags.includes(type)?tags.indexOf(type):v?0:type=='Идея'?6:3;return a>=0&&a!=k||b>=0&&b!=s?'':card(line('<small>'+cats[k]+'</small>',tag(tags[s]||'Идея',v?0:2))+photo(img)+h(n)+p(t)+fields({'Версия реализации':v,'Проверка':test,'Ограничения':lim}))})))}
+const logDesc=['Сбор вручную','Лёгкая переноска','Ручная переноска','Последняя переносная ступень','Одно колесо, режим V','Ручная грузовая платформа','Управление гусеничным шасси','Игрок загружает, робот везёт','Сам собирает и доставляет','Массовый сбор','Промежуточный приём','Перевозка лентой','Сеть приёмников']
+function products(k){
+let labels=[['Урон','Удары/с'],['Вместимость, кг','Сбор, кг/с'],['Приёмник, кг','Переработка, кг/с']][k],list=D.rows[k]
+return (k==1?'<div class="rail">'+join(list.map((x,i)=>'<a class="tag '+(x.a?'':'grey')+'" href="#gear-'+i+'">'+i+' · '+x.name+' →</a>'))+'</div>'+card(h('Добыча → Сбор → Транспортировка → Переработка → Доход')+p('V — перевозка, E — разгрузка. Груз общий с инвентарём.')):'')+p((k==2?'Предварительная линейка. ':'')+'Базовое значение → I → II. Цены показаны по рангам. При 2/2 по обеим характеристикам следующая доступная ступень выдаётся без доплаты. Бонусы находок не учтены.')+
+grid(list.map((x,i)=>{
+if(!x.name)return ''
+let ok=!!x.a,cost=!ok?na:!i||k==2&&i==1?'Со старта':i==1?money(D.entry[k]):'После улучшений предыдущей на '+money(list[i-1].prices.flat().reduce((a,b)=>a+b)),f={'Получение':cost}
+labels.forEach((l,j)=>{let r=x.prices?.[j];f[l]=(k==0&&!i?'Только сбор':x[j?'b':'a']?.map(num).join(' → ')||na)+(r?'<br><b>'+r.map(money).join(' / ')+'</b>':'')})
+if(k==0){f['Доступные породы']=!ok?na:i?D.rocks.filter((_,j)=>D.minTool[j]<=i).join(', '):'Свободные камни';f['Модель / анимация / звук']=ok?'Есть / есть / есть':na;f['Ограничения']=i==4?'Писк из существующего звукового банка':na}
+if(k==1){f['Выгрузка, кг/с']=ok?x.feed*x.batch*.5:na;f['Ход, м/с']=x.travel;f['Автоматизация']=i<7?'Ручное управление':i==7?'Частичная в плане':'Планируется'}
+return card('<div id="product'+k+'-'+i+'" class="product">'+(ok&&i?photo('p'+k+'-'+i):ok?photo('shop'):icon(k+3))+'</div>'+line('<small>Уровень '+i+'</small>',tag(ok?tags[0]:tags[3],ok?0:2))+h(x.name)+(k==1?p(logDesc[i]):'')+fields(f))
+}))}
+function rocks(){return grid(D.rocks.map((n,i)=>card(photo('p3-'+i)+h(n)+fields({'Прочность':D.hp[i],'Цена за кг':money(D.rate[i]),'Первый инструмент':D.rows[0][D.minTool[i]].name}))))}
+function mountain(){return photo('ridge',false)+grid([card(h(num(D.cells)+' / 30 000 участков')+p('Surface Nets · 657 чанков 4×4×4, 404 тела коллизии на старте v0.4.2. После удара колонка уплотняется. Геометрия и коллизии обновляются локально.')),card(h('Синтетический тест · v0.4.2')+p('Без окружения и рендера. Генерация 30 000 за 422 мс, 50 000 за 646 мс. По 300 изменений, коллизии сверены с полной пересборкой.')+link(8,'Замеры игровой сцены'))])+grid(['old','new','aerial'].map((id,i)=>card(h(['v0.3 • блоки','v0.3.1 • склоны','v0.4.2 • масштаб'][i])+photo(id))))+rocks()}
+function economy(){let r=D.runs
+return card(h('Симуляция · '+r.length+' маршрута')+p('Цель серии 10–15 часов. Расчёт с перевозкой и обменом, без полного ручного прохождения.')+fields({'Время до победы':range(r.map(x=>x.sec),sec),'Рейсы':range(r.map(x=>x.trips))}))+grid(r.map((x,i)=>card(h('Маршрут '+(i+1))+p('Доход, $/мин по четвертям горы')+chart(['25%','50%','75%','100%'],x.income)+p(sec(x.sec)+' · '+x.trips+' рейсов')+join(x.tools.map((v,j)=>'<div class="row">'+D.rows[0][j+1].name+'<b>'+sec(v)+'</b></div>')))))+title('Продажа пород')+rocks()+join([0,1,2].map(k=>'<details><summary>'+pages[3+k]+' · цены и улучшения</summary>'+products(k)+'</details>'))}
+function bugs(){
+let st=['Открыто','Исправлено'],sev=['Низкая','Средняя','Высокая','Критическая']
+filter(['Все статусы',...st],['Любая серьёзность',...sev],(a,b)=>grid(D.issues.filter(x=>(a<0||x[5]==st[a])&&(b<0||x[4]==sev[b])).map(([id,n,t,v,s,l,r,f])=>card(line(id,tag(l))+h(n)+p(t)+fields({'Серьёзность':s,'Версия обнаружения':v,'Воспроизведение':r,'Исправление':f})))))
+out.insertAdjacentHTML('beforeend',title('Проверки v'+D.version)+grid([card(h('Ручные тесты')+tag('Ожидают оценки',1)+p('Первый обмен, доступность лесов, удобство смены режима перевозки. Полного ручного прохождения нет.')+p('Ограничения прототипа — общий инвентарь, нет хвата рукояток, у препятствий транспорт убирается.')),card(h('Автоматические проверки')+checks()+p('Резервная копия, отклонение повреждений, загрузка после 22 500 участков. Частичный сбор, повторный обмен, три вида транспорта.')),card(h('Полная сцена • 1080p')+p('RTX 3050 Ti Laptop · VSync выключен · 3,2 с на замер. Средний FPS и время кадра p95.')+join(D.bench.map(([n,v,t])=>'<div class="row">'+benchNames[n]+'<b>'+num(v)+' FPS · '+num(t)+' мс</b></div>'))+p('Транспортёр измерен на месте. Долговременная стабильность не проверялась.'))]))}
+function version(x){let [v,date,text,lim,test,t,r,c,f,img,fix]=x;return card(line(h('v'+v),tag(date||na))+photo(img)+p(text)+fields({'Инструменты':t,'Породы':r,'Участки':c,'FPS на старте':f,'Исправления':fix,'Ограничения на момент выпуска':lim,'Проверки':test}))}
+function compare(items,fn,at){let opts=items.map(x=>x[0]);out.innerHTML=title('Сравнение')+'<div class="controls">'+select('first',opts,at)+select('second',opts,0)+'</div><div id="diff"></div>';function update(){$('#diff').innerHTML=grid([fn(items[$('#first').value]),fn(items[$('#second').value])],'pair')}$('#first').onchange=update;$('#second').onchange=update;update()}
+function versions(){let a=D.versions.slice().reverse();compare(a,version,2);out.insertAdjacentHTML('beforeend',title('История выпусков')+grid(a.map(version)))}
+function gallery(){
+let arr=D.gallery.map(([id,n,k,v])=>[v+' · '+n,id,k])
+compare(arr,x=>card(photo(x[1],false)+x[0]),arr.findIndex(x=>x[1]=='old'))
+out.insertAdjacentHTML('beforeend',title('Материалы')+select('category',['Все категории',...gc])+'<div id="images"></div>')
+function show(){$('#images').innerHTML=grid(arr.filter(x=>!+$('#category').value||x[2]==$('#category').value-1).map(x=>card(photo(x[1])+x[0])),'gallery')}
+$('#category').onchange=show;show()}
+function decisions(){return grid(D.decisions.map(([n,s,t,m,l,d])=>card(tag(s,s=='Утверждено'?0:2)+h(n)+p(t)+fields({'Связи':m,'История':l,'Дата':d}))))}
+const tl=['Задача','Версия','Цель','Требования','Ограничения','Критерии готовности','Reasoning','Статус','Результат']
+function tasks(){return grid(D.tasks.map((x,i)=>card(tag(x[7],i?1:0)+h(x[0])+fields(Object.fromEntries(tl.slice(1).map((k,j)=>[k,x[j+1]])))+'<br><button data-copy="'+i+'">Копировать ТЗ</button>')))}
+function render(){document.body.classList.remove('open');modal.close();let i=Math.max(0,ids.indexOf(location.hash.slice(1)))
+$('nav').innerHTML=join(pages.map((t,j)=>({0:'Проект',3:'Игровые системы',8:'Разработка'}[j]?'<small>'+({0:'Проект',3:'Игровые системы',8:'Разработка'}[j])+'</small>':'')+'<a href="#'+ids[j]+'" class="'+(i==j?'active':'')+'">'+icon(j)+t+'</a>'))
+$('header h2').textContent=pages[i];document.title=pages[i]+' · Mountain Dev Hub'
+let view=[home,roadmap,mechanics,()=>products(0),()=>products(1),()=>products(2),mountain,economy,bugs,versions,gallery,decisions,tasks][i]()
+if(view)out.innerHTML=view
+scrollTo(0,0)}
+function pop(t){modal.innerHTML='<button class="close" aria-label="Закрыть">✕</button>'+t;modal.showModal()}
+$('#menu').onclick=()=>document.body.classList.toggle('open')
+document.addEventListener('click',async e=>{
+let el=e.target.closest('button,a,img')||e.target,a=el.dataset
+if(!el.closest('aside')&&el.id!='menu'||el.closest('nav'))document.body.classList.remove('open')
+if(el==modal||el.classList.contains('close')||el.closest('dialog a'))modal.close()
+if(el.getAttribute?.('href')?.startsWith('#gear-')){e.preventDefault();$('#product1-'+el.getAttribute('href').slice(6))?.scrollIntoView({block:'center'});return}
+if(a.photo)pop('<img src="media/'+a.photo+'.webp" alt="Увеличенное изображение">')
+if(a.slide){hero=(hero+4+Number(a.slide))%4;out.innerHTML=home()}
+if(a.copy!==undefined){let t=tl.map((k,j)=>k+' — '+(D.tasks[a.copy][j]??na)).join('\n')
+try{await navigator.clipboard.writeText(t)}catch{let n=document.createElement('textarea');document.body.append(n);n.value=t;n.select();let ok=document.execCommand('copy');n.remove();if(!ok){pop('Выделите текст для копирования<br><textarea></textarea>');$('dialog textarea').value=t;return}}
+el.textContent='Скопировано'}
+})
+$('#search').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M15 15L21 21"/></svg>'
+$('#search').onclick=()=>{pop('<input placeholder="Поиск по разделам и оборудованию"><div id="matches"></div>')
+let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').innerHTML=join(pages.map((t,j)=>{let names=[t,...(D.rows[j-3]||[]).map(x=>x.name),...(j==2?D.mechanics.map(x=>x[1]):[]),...(j==6?D.rocks:[])];let match=names.find(n=>n.toLowerCase().includes(input.value.toLowerCase()));return match?'<p>'+link(j,t+(match==t?'':' · '+match))+'</p>':''}))||na};input.oninput()}
+window.onhashchange=render
+async function init(){
+if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
+else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json').then(r=>r.json()))))
+$('#date').textContent='Обновлено '+D.versions.at(-1)[1]
+render()}
+init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
