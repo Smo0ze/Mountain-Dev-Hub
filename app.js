@@ -107,10 +107,10 @@ el.textContent='Скопировано'}
 $('#search').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M15 15L21 21"/></svg>'
 $('#search').onclick=()=>{pop('<input placeholder="Поиск по разделам и оборудованию"><div id="matches"></div>')
 let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').innerHTML=join(pages.map((t,j)=>{let names=[t,...(D.rows[j-3]||[]).map(x=>x.name),...(j==2?D.mechanics.map(x=>x[1]):[]),...(j==6?D.rocks:[])];let match=names.find(n=>n.toLowerCase().includes(input.value.toLowerCase()));return match?'<p>'+link(j,t+(match==t?'':' · '+match))+'</p>':''}))||na};input.oninput()}
-window.onhashchange=render
+$('#search').disabled=true
 async function init(){
 if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
 else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=18').then(r=>r.json()))))
-$('#date').textContent='Обновлено '+D.versions.at(-1)[1]
+window.onhashchange=render;$('#search').disabled=false;$('#date').textContent='Обновлено '+D.versions.at(-1)[1]
 render()}
 init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
