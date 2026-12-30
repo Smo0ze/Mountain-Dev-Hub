@@ -10,7 +10,7 @@ function chart(labels,vals){return vals.length?'<div class="chart">'+join(vals.m
 function stage(i){let [name,goal,tasks,n,pic]=D.stages[i],a=tasks.split('|'),status=stageStatus(D.stages[i])
 return line(h(D.stageIds[i]+' ・ '+name),tag(tags[status],status?status==2?1:2:0))+p(goal)+'<progress max="'+a.length+'" value="'+n+'"></progress>'+line('<small>'+n+' из '+a.length+' задач</small>','<b>'+Math.round(n*100/a.length)+'%</b>')+join(a.map((x,j)=>'<div class="task">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))+p(i?'После v'+D.stageIds[i-1]:'Основа серии v0.4')+photo(pic)}
 function home(){
-let [id,caption]=D.gallery.filter(x=>['pick462','knife462','ridge45','mill45'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
+let [id,caption]=D.gallery.filter(x=>['cap463','pick462','ridge45','mill45'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
 return '<div class="hero"><img style="transform:scale(1.17)" data-photo="'+id+'" alt="'+caption+'" src="media/'+id+'.webp" srcset="media/'+id+'-sm.webp 720w,media/'+id+'.webp 1920w" sizes="(max-width:820px) 100vw,80vw"><div class="line">'+tag('●　v'+D.version)+'<span class="over">'+D.stages[D.focus.stage][0]+'</span></div><h1>A Game About<br>Removing a Mountain</h1><div>'+D.focus.status+'</div><a href="#roadmap">Дорожная карта　→</a><div class="controls"><small>0'+(hero+1)+' / 04</small><button aria-label="Назад" data-slide="-1">‹</button><button aria-label="Вперёд" data-slide="1">›</button></div></div>'+
 grid([metric(6,'Участки горы',num(D.cells),'Цель 30 000'),metric(3,'Инструменты',counts[0]-1+' / 15','Без голых рук'),metric(2,'Механики',D.mechanics.filter(x=>x[3]).length,'Реализовано в каталоге'),metric(8,'Открытые баги',open,'В журнале ошибок')],'stats')+
 grid([card(line(h('Текущий этап'),link(1,'Все этапы'))+'<br>'+stage(D.focus.stage)),card(line(h('Производительность'),link(8,'Тесты'))+p('RTX 3050 Ti Laptop · 1080p · цель 60 FPS')+'<span class="metric">'+range(fps,Math.round)+' FPS</span>'+chart(D.bench.map(x=>benchNames[x[0]]),fps.map(Math.round))+p('Запуск сцены в Godot, по 3,2 с. Сравнение EXE ниже.')+checks())],'pair')+
@@ -110,7 +110,7 @@ let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').inner
 $('#search').disabled=true
 async function init(){
 if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
-else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=22').then(r=>r.json()))))
+else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=23').then(r=>r.json()))))
 window.onhashchange=render;$('#search').disabled=false;$('#date').textContent='Обновлено '+D.versions.at(-1)[1]
 render()}
 init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
