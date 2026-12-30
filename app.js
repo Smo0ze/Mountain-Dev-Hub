@@ -8,14 +8,14 @@ const join=a=>a.join(''),num=v=>typeof v=='number'?v.toLocaleString('ru-RU'):v??
 const money=x=>'$'+num(x),benchNames={start:'Старт',crawler:'Транспорт',chisel:'Добыча',unload:'Разгрузка'}
 function chart(labels,vals){return vals.length?'<div class="chart">'+join(vals.map((n,i)=>'<div class="bar" style="height:'+Math.max(3,83*n/Math.max(...vals))+'%"><strong>'+num(n)+'</strong><span>'+labels[i]+'</span></div>'))+'</div>':p(na)}
 function stage(i){let [name,goal,tasks,n,pic]=D.stages[i],a=tasks.split('|'),status=stageStatus(D.stages[i])
-return line(h(D.stageIds[i]+' ・ '+name),tag(tags[status],status?status==2?1:2:0))+p(goal)+'<progress max="'+a.length+'" value="'+n+'"></progress>'+line('<small>'+n+' из '+a.length+' задач</small>','<b>'+Math.round(n*100/a.length)+'%</b>')+join(a.map((x,j)=>'<div class="task">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))+p(i?'После v'+D.stageIds[i-1]:'Основа серии v0.4')+photo(pic)}
+return line(h(D.stageIds[i]+' ・ '+name),tag(tags[status],status?status==2?1:2:0))+p(goal)+'<progress max="'+a.length+'" value="'+n+'"></progress>'+line('<small>'+n+' из '+a.length+' задач</small>','<b>'+Math.round(n*100/a.length)+'%</b>')+join(a.map((x,j)=>'<div class="task">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))+p(i===13?'Изолированная проверка • без новой версии основной игры':i?'После v'+D.stageIds[i-1]:'Основа серии v0.4')+photo(pic)}
 function home(){
-let [id,caption]=D.gallery.filter(x=>['cap463','pick462','ridge45','mill45'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
-return '<div class="hero"><img style="transform:scale(1.17)" data-photo="'+id+'" alt="'+caption+'" src="media/'+id+'.webp" srcset="media/'+id+'-sm.webp 720w,media/'+id+'.webp 1920w" sizes="(max-width:820px) 100vw,80vw"><div class="line">'+tag('●　v'+D.version)+'<span class="over">'+D.stages[D.focus.stage][0]+'</span></div><h1>A Game About<br>Removing a Mountain</h1><div>'+D.focus.status+'</div><a href="#roadmap">Дорожная карта　→</a><div class="controls"><small>0'+(hero+1)+' / 04</small><button aria-label="Назад" data-slide="-1">‹</button><button aria-label="Вперёд" data-slide="1">›</button></div></div>'+
+let [id,caption]=D.gallery.filter(x=>['cliff047','fall047','cap463','ridge45'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
+return '<div class="hero"><img style="transform:scale(1.17)" data-photo="'+id+'" alt="'+caption+'" src="media/'+id+'.webp" srcset="media/'+id+'-sm.webp 720w,media/'+id+'.webp 1920w" sizes="(max-width:820px) 100vw,80vw"><div class="line">'+tag('●　Игра v'+D.version)+'<span class="over">'+D.stages[D.focus.stage][0]+'</span></div><h1>A Game About<br>Removing a Mountain</h1><div>'+D.focus.status+'</div><a href="#roadmap">Дорожная карта　→</a><div class="controls"><small>0'+(hero+1)+' / 04</small><button aria-label="Назад" data-slide="-1">‹</button><button aria-label="Вперёд" data-slide="1">›</button></div></div>'+
 grid([metric(6,'Участки горы',num(D.cells),'В текущей горе'),metric(3,'Инструменты',counts[0]-1+'','Без голых рук'),metric(2,'Механики',D.mechanics.filter(x=>x[3]).length,'Реализовано в каталоге'),metric(8,'Открытые баги',open,'В журнале ошибок')],'stats')+
 grid([card(line(h('Текущий этап'),link(1,'Все этапы'))+'<br>'+stage(D.focus.stage)),card(line(h('Производительность'),link(8,'Тесты'))+p('RTX 3050 Ti Laptop · 1080p · цель 60 FPS')+'<span class="metric">'+range(fps,Math.round)+' FPS</span>'+chart(D.bench.map(x=>benchNames[x[0]]),fps.map(Math.round))+p('Запуск сцены в Godot, по 3,2 с. Сравнение EXE ниже.')+checks())],'pair')+
 grid([metric(6,'Породы',D.rocks.length+' / 9','Типов породы'),metric(4,'Логистика',counts[1]-1+'','Без карманов'),metric(5,'Дробилки',counts[2]+'','Ступеней'),metric(14,'Vertical Slice','60 мин','Цель первого часа',7)],'stats')+
-grid([card(h('Что дальше')+p('Завершено — '+D.focus.done+'')+p('Сейчас — '+D.focus.now+'')+p('Далее — '+D.focus.next+'')+link(12)),card(line(h('Последний кадр'),link(10))+photo(D.focus.shot)+p(D.gallery.find(x=>x[0]==D.focus.shot)?.[1]||na))],'pair')+impact45()}
+card(line(h('Destruction Lab • сравнение режимов'),link(6,'Открыть результаты'))+p('1–3 • нож, молоток, кирка. R • сброс. C • вернуться к опоре. F4 • другой масштаб.'))+grid([card(h('Что дальше')+p('Завершено — '+D.focus.done+'')+p('Сейчас — '+D.focus.now+'')+p('Далее — '+D.focus.next+'')+link(12)),card(line(h('Последний кадр'),link(10))+photo(D.focus.shot)+p(D.gallery.find(x=>x[0]==D.focus.shot)?.[1]||na))],'pair')+impact45()}
 function impact45(){
 let rows=['Старт','Транспортёр','Добыча','Разгрузка']
 return title('Анимации и звук · 0.4.6.1')+card(h('Пиковый кадр при смене инструментов')+p('В 30-секундном тесте WASAPI максимум снизился со 104,8 до 36,3 мс после переноса загрузки на старт. Введена подготовка отрисовки кучек породы. В итоговом тесте WASAPI за 90 с получено 136,33 FPS, 1% Low 77,01, максимум 25,4 мс. Первый скол требует дальнейшей проверки.')+p('Звуки Freesound под CC0, обработка FFmpeg. Скрежет ножей, звон наковальни и дробление бетона смешиваются по типу инструмента.'))+title('Сравнение 0.4.5 → 0.4.6')+grid([card(h('Средний FPS / 1% Low')+join(rows.map((n,i)=>line(n,'<b>'+D.ab46.before[i].join(' / ')+' → '+D.ab46.after[i].join(' / ')+'</b>')))+p('RTX 3050 Ti, 1080p. Сцена Godot без VSync и аудиовывода, по 3,2 с на сценарий.')),card(h('Инструменты и отклик')+p('В Blender заменены десять моделей для более читаемых силуэтов и естественного хвата. Четыре из них используют материалы и геометрию Poly Haven, CC0.')+p('С аудио WASAPI за 180 с получено 435 попаданий по восстанавливаемой мишени. Среднее 156,2 FPS, 1% Low 66,8. Пик 103 мс.'))],'pair')+title('Сравнение 0.4.3.1 → 0.4.5')+grid([card(h('Средний FPS / 1% Low')+join(rows.map((n,i)=>line(n,'<b>'+D.ab45.before[i].slice(0,2).join(' / ')+' → '+D.ab45.after[i].slice(0,2).join(' / ')+'</b>')))+p('1080p, RTX 3050 Ti, без VSync. Два прогона Windows EXE по 3,2 с, порядок запуска версий менялся.')),card(h('Изменения')+p('Более выраженный рельеф, металл и дерево, свет и тени. 28 записей для шагов, дробилки, ударов и магазина. Материалы подготовлены в Material Maker и Godot. Audacity установлен отдельно.')+p('Остаётся проверить на слух громкость и повторяемость. Холодный запуск может вызвать задержку.'))],'pair')+link(10,'Сравнить скриншоты')
@@ -31,21 +31,21 @@ function roadmap(){
  filter(['Все статусы',...tags],['Все главы',...eras],(state,era)=>{
   let last=-1,html=''
   timeline.forEach(({v,date,test,description,parts},i)=>{
-   const group=v===D.stageIds[D.focus.stage]?4:stageStatus(parts)===4?5:v.startsWith('0.4.')?3:v.startsWith('0.35')?2:v.startsWith('0.3')?1:0
+   const group=v==='Этап 0'||v===D.stageIds[D.focus.stage]?4:stageStatus(parts)===4?5:v.startsWith('0.4.')?3:v.startsWith('0.35')?2:v.startsWith('0.3')?1:0
    const status=stageStatus(parts)
    if(state>=0&&state!==status||era>=0&&era!==group)return
    if(group!==last){html+=title(eras[group]);last=group}
    const [name,goal,tasks,n,pic]=parts,arr=tasks.split('|'),future=!date&&(status===3||status===4)
    const steps=join(arr.map((x,j)=>'<div class="step">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))
    const visual=pic?'<div class="visual">'+photo(pic)+(future?tag('Концепт · ИИ',1):'')+'</div>':''
-   html+='<section class="milestone '+(v===D.stageIds[D.focus.stage]?'current':'')+'"><div class="stamp"><strong>'+(v==='Этап 0'?v:'v'+v)+'</strong>'+(date?'<small>'+date+'</small>':'')+'</div><div class="card">'+line(h(name),tag(tags[status],status?status===2?1:2:0))+
-   '<div class="milestone-body"><div>'+p(goal)+steps+(future?p('Backlog · сроки не назначены'):p(test?'Проверка · '+test:'Согласование первого часа. Без новой сборки.'))+
+   html+='<section class="milestone '+(v===D.stageIds[D.focus.stage]?'current':'')+'"><div class="stamp"><strong>'+(v==='Этап 0'||v.startsWith('Архив')?v:'v'+v)+'</strong>'+(date?'<small>'+date+'</small>':'')+'</div><div class="card">'+line(h(name),tag(tags[status],status?status===2?1:2:0))+
+   '<div class="milestone-body"><div>'+p(goal)+steps+(future?p('Backlog · сроки не назначены'):p(test?'Проверка · '+test:v==='0.4.7'?'Отдельная лаборатория, ожидается оценка.':'Согласование первого часа. Без новой сборки.'))+
    (v===D.stageIds[D.focus.stage]?'<progress max="'+arr.length+'" value="'+n+'"></progress>'+p(n+' из '+arr.length+' задач'):'')+
-   '<small>'+(future?'Расширение приостановлено':i?'После v'+timeline[i-1].v:'Старт проекта')+'</small></div>'+visual+'</div></div></section>'
+   '<small>'+(future?'Расширение приостановлено':v==='0.4.7'?'После аудита':i?'После v'+timeline[i-1].v:'Старт проекта')+'</small></div>'+visual+'</div></div></section>'
   })
   return html||p('В этой выборке этапов нет')
  })
- out.insertAdjacentHTML('afterbegin','<div class="maphead">'+h('Vertical Slice · 60 минут')+p('Выпущено версий — '+D.versions.length+' · Текущая версия '+D.version+' · Будущие этапы показаны без сроков.')+'<button id="now">К аудиту ↓</button> <button id="plans">Backlog</button></div>')
+ out.insertAdjacentHTML('afterbegin','<div class="maphead">'+h('Vertical Slice · 60 минут')+p('Выпущено версий — '+D.versions.length+' · Текущая версия '+D.version+' · Будущие этапы показаны без сроков.')+'<button id="now">К лаборатории ↓</button> <button id="plans">Backlog</button></div>')
  $('#now').onclick=()=>{$('#f').value=0;$('#g').value=0;$('#f').onchange();$('.current')?.scrollIntoView({block:'center'})}
  $('#plans').onclick=()=>{$('#f').value=5;$('#g').value=0;$('#f').onchange()}
 }
@@ -66,7 +66,13 @@ if(k==1){f['Выгрузка, кг/с']=ok?x.feed*x.batch*.5:na;f['Ход, м/с
 return card('<div id="product'+k+'-'+i+'" class="product">'+(ok&&i?photo('p'+k+'-'+i):ok?photo('shop'):icon(k+3))+'</div>'+line('<small>Уровень '+i+'</small>',tag(ok?tags[0]:tags[4],ok?0:2))+h(x.name)+(k==1?p(logDesc[i]):'')+fields(f))
 }))}
 function rocks(){return grid(D.rocks.map((n,i)=>card(photo('p3-'+i)+h(n)+fields({'Прочность':D.hp[i],'Цена за кг':money(D.rate[i]),'Первый инструмент':D.rows[0][D.minTool[i]].name}))))}
-function mountain(){return photo('ridge',false)+grid([card(h(num(D.cells)+' / 30 000 участков')+p('Surface Nets · 657 чанков 4×4×4, 404 тела коллизии на старте v0.4.2. После удара колонка уплотняется. Геометрия и коллизии обновляются локально.')),card(h('Синтетический тест · v0.4.2')+p('Без окружения и рендера. Генерация 30 000 за 422 мс, 50 000 за 646 мс. По 300 изменений, коллизии сверены с полной пересборкой.')+link(8,'Замеры игровой сцены'))])+grid(['old','new','aerial'].map((id,i)=>card(h(['v0.3 • блоки','v0.3.1 • склоны','v0.4.2 • масштаб'][i])+photo(id))))+rocks()}
+function labCards(){
+ const x=D.lab
+ return title('Destruction Lab • эксперимент '+x.version)+p('Отдельная сцена без экономики, опыта и сохранений. Версия игры '+x.control+' не менялась. Сравните F1, F2 и F3. Киркой подрубите узкую опору под выступом.')+
+ grid([card(photo('cliff047')+h('A • локальная прочность')+p('Узлы с накоплением повреждения. '+x.a)),card(photo('fall047')+h('B • объёмный рез')+p('Непрерывное поле, профиль зависит от инструмента. '+x.b))],'pair')+
+ card(h('RTX 3050 Ti • 1080p')+p('Сценарная серия добычи. '+x.cut)+p('Обвалы проверены на тестовой скале, обе схемы также испытаны на 30 000 узлов. Окончательный выбор не сделан.'))
+}
+function mountain(){return labCards()+title('Основная игра • 0.4.6.3')+photo('ridge',false)+grid([card(h(num(D.cells)+' / 30 000 участков')+p('Surface Nets · 657 чанков 4×4×4, 404 тела коллизии на старте v0.4.2. После удара колонка уплотняется. Геометрия и коллизии обновляются локально.')),card(h('Синтетический тест · v0.4.2')+p('Без окружения и рендера. Генерация 30 000 за 422 мс, 50 000 за 646 мс. По 300 изменений, коллизии сверены с полной пересборкой.')+link(8,'Замеры игровой сцены'))])+grid(['old','new','aerial'].map((id,i)=>card(h(['v0.3 • блоки','v0.3.1 • склоны','v0.4.2 • масштаб'][i])+photo(id))))+rocks()}
 function hourCards(){
  const {checkpoints:c,outcomes:o}=D.slice
  return title('Первый час · 0.4.6.3')+p('Модель без ручного прохождения. Время в лавке останавливает дробилку. Путь пешком, приоритет инструмента. За 60 минут на добычу ушло 32:08, на дорогу 18:32, на сбор 2:26, на разгрузку 3:49 и на лавку 3:05.')+
@@ -117,7 +123,7 @@ let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').inner
 $('#search').disabled=true
 async function init(){
 if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
-else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=24').then(r=>r.json()))))
+else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=25').then(r=>r.json()))))
 window.onhashchange=render;$('#search').disabled=false;$('#date').textContent='Обновлено '+D.versions.at(-1)[1]
 render()}
 init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
