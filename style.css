@@ -140,3 +140,12 @@ summary .tag{float:none;display:table;margin-top:8px}
 .current .stamp:after{background:var(--a)}.current .card{border-color:#b38253}
 .milestone-body{display:flex;align-items:center;justify-content:space-between;gap:14px}.step{font-size:14px;padding:3px 0}.visual{width:42%;flex-shrink:0;position:relative}.visual .tag{position:absolute;left:8px;top:20px;pointer-events:none;background:#221b14ee}
 @media(max-width:980px){.milestone-body{display:block}.visual{width:100%}.milestone{display:block;padding-left:17px;border-left:2px solid var(--l)}.stamp{margin:0 0 10px 0;padding:0;border:0;display:flex;align-items:center;gap:12px}.stamp:after{left:-24px;top:8px}.visual .shot{margin-bottom:0}}
+
+.crew{border:1px solid #3c574a;border-radius:16px;padding:clamp(16px,3vw,32px);background:linear-gradient(115deg,#203b30,#161f1e 74%)}
+.crew>small{color:var(--g);letter-spacing:.08em}
+.crew h3{font-size:clamp(23px,3vw,33px);margin:7px 0}
+.crew-count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff20;margin-top:20px;padding-top:13px;gap:10px}
+.crew-count strong{display:block;color:var(--g);font-size:29px;font-weight:600}
+.crew-count div:nth-child(2) strong{color:var(--a)}
+.crew-count span{color:#c6d6cc;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:500px){.crew-count{grid-template-columns:1fr;gap:5px}.crew-count div{display:flex;align-items:center;gap:12px}.crew-count strong{font-size:21px}}

@@ -1,6 +1,7 @@
 const $=q=>document.querySelector(q),out=$('article'),modal=$('dialog'),na='Нет данных'
-const pages='Обзор|Дорожная карта|Механики|Инструменты|Логистика|Дробилка|Гора и породы|Экономика|Ошибки и тесты|Версии|Галерея|Решения|Задания Codex'.split('|'),ids='home roadmap mechanics tools logistics crusher mountain economy bugs versions gallery decisions codex'.split(' ')
+const pages='Обзор|Дорожная карта|Механики|Инструменты|Логистика|Дробилка|Гора и породы|Экономика|Ошибки и тесты|Версии|Галерея|Решения|Задания Codex|Команда'.split('|'),ids='home roadmap mechanics tools logistics crusher mountain economy bugs versions gallery decisions codex team'.split(' ')
 const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15','M3 7l9-4 9 4-9 5zM3 12l9 5 9-5M3 17l9 5 9-5','M4 20L16 8m-8-4q10-2 12 10l-6-6zM3 19l2 2','M2 5h12v12H2zM14 10h4l4 4v3h-8M6 17a2 2 0 1 0 .1 0m12 0a2 2 0 1 0 .1 0','M3 4h18l-6 9v6l-6 2v-8zM7 9h10','M1 20L10 4l5 8 3-4 5 12zM7 10l3 2 3-2','M3 20V4m0 16h18M6 15l5-6 4 3 6-8','M12 3L2 21h20zM12 10v4m0 3v.1','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2','M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8h.1','M5 3h14v18H5zM9 8h6M9 12h6M9 16h3','M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18','M3 18a10 10 0 1 1 18 0zM12 15l5-6','M3 11a9 9 0 1 0 .1-1M12 6v6l4 2']
+paths[13]='M8 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M1 21v-2a7 6 0 0 1 14 0v2m1-18a4 4 0 0 1 0 8m2 3a6 6 0 0 1 5 6'
 const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
 const tags=['Реализовано','В разработке','Требует тестирования','Запланировано','Отложено','Отменено'],cats='Передвижение|Добыча|Инструменты|Инвентарь|Логистика|Дробилка|Экономика|Автоматизация|Гора и породы|Анимации|Звуки|Интерфейс|Сохранения|Достижения|Дерево навыков'.split('|'),gc='Окружение|Гора|Инструменты|Руки и анимации|Дробилка|Интерфейс|Концепт-арты|Забавные ошибки разработки'.split('|')
 let D,hero=0
@@ -102,10 +103,30 @@ $('#category').onchange=show;show()}
 function decisions(){return title('Игровые и визуальные референсы')+grid(D.references.map(([n,author,url,style,ideas])=>card(h(n)+p(style)+p(ideas)+'<a href="https://patch.gg/games/jakey/eat-the-earth" target="_blank" rel="noopener noreferrer">'+author+' ↗</a>')))+title('Решения')+grid(D.decisions.map(([n,s,t,m,l,d])=>card(tag(s,s=='Утверждено'?0:2)+h(n)+p(t)+fields({'Связи':m,'История':l,'Дата':d}))))}
 const tl=['Задача','Версия','Цель','Требования','Ограничения','Критерии готовности','Reasoning','Статус','Результат']
 function tasks(){return grid(D.tasks.map((x,i)=>card(tag(x[7],i?1:0)+h(x[0])+fields(Object.fromEntries(tl.slice(1).map((k,j)=>[k,x[j+1]])))+'<br><button data-copy="'+i+'">Копировать ТЗ</button>')))}
+function teamView(){
+ const d=D.team
+ if(!d)return card(p('Сводка команды пока не загружена.'))
+ const escape=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const role=id=>d.roles.find(r=>r.id===id)?.title||na
+ const effort=k=>({medium:'Medium',high:'High',xhigh:'Extra High'})[k]||na
+ const pending=d.tasks.filter(t=>!['Принято','Отменено'].includes(t.status))
+ const writing=pending.filter(t=>t.locks>0)
+ const locks=writing.reduce((n,t)=>n+t.locks,0)
+ const tasks=pending.map(t=>card(line(tag(escape(t.id)),tag(escape(t.status),1))+h(escape(t.title))+p(escape(t.scope))+fields({'Ответственный':escape(role(t.role)),'Режим задачи':effort(t.effort),'Зависимости':t.depends.map(escape).join(', ')||'Нет','Файлы под блокировкой':t.locks,'Проверки':escape(t.result)||'Нет данных'})))
+ const people=d.roles.map(r=>card(line(tag('Агент '+escape(r.id),2),'<b>'+effort(r.effort)+(r.id==='05'?' · High при расследовании':'')+'</b>')+h(escape(r.title))+p(escape(r.scope))+line('<small>В работе</small>','<b>'+(writing.filter(t=>t.role===r.id).map(t=>escape(t.id)).join(', ')||'—')+'</b>')))
+ const bugs=d.bugs.map(b=>card(line(tag(escape(b.severity)+' · '+escape(b.id),1),'<small>'+escape(b.status)+'</small>')+h(escape(b.title))+p(escape(role(b.owner)))))
+ return '<section class="crew"><small>СНИМОК РЕЕСТРА　 /　'+escape(d.updated)+'</small>'+h('Полировка первого часа')+p('Эксперимент F3 · 0.4.7.1　 /　Резерв · 0.4.6.3')+'<div class="crew-count">'+[['Активных задач',writing.length],['На согласовании',pending.filter(t=>t.status==='Ждёт решения геймдиректора').length],['Занятых файлов',locks]].map(([l,n])=>'<div><strong>'+n+'</strong><span>'+l+'</span></div>').join('')+'</div></section>'+
+ title('Задачи и блокировки')+(tasks.length?grid(tasks):p('Нет открытых задач.'))+
+ title('Команда')+p('Роли вызываются по задаче. Указаны рекомендуемые режимы. Постоянного мониторинга сессий нет.')+
+ grid([card(tag('Game Director')+h('Геймдиректор')+p('Видение, приоритеты, ручная проверка и окончательная приёмка.')),...people])+
+ title('Риски эксперимента')+(bugs.length?grid(bugs):p('Нет опубликованных записей.'))+
+ title('История интеграций')+grid(d.history.map(a=>card(tag(escape(a.id))+h(escape(a.title))+p(escape(a.result)))))
+}
+
 function render(){document.body.classList.remove('open');modal.close();let i=Math.max(0,ids.indexOf(location.hash.slice(1)))
 $('nav').innerHTML=join(pages.map((t,j)=>({0:'Проект',3:'Игровые системы',8:'Разработка'}[j]?'<small>'+({0:'Проект',3:'Игровые системы',8:'Разработка'}[j])+'</small>':'')+'<a href="#'+ids[j]+'" class="'+(i==j?'active':'')+'">'+icon(j)+t+'</a>'))
 $('header h2').textContent=pages[i];document.title=pages[i]+' · Mountain Dev Hub'
-let view=[home,roadmap,mechanics,()=>products(0),()=>products(1),()=>products(2),mountain,economy,bugs,versions,gallery,decisions,tasks][i]()
+let view=[home,roadmap,mechanics,()=>products(0),()=>products(1),()=>products(2),mountain,economy,bugs,versions,gallery,decisions,tasks,teamView][i]()
 if(view)out.innerHTML=view
 scrollTo(0,0)}
 function pop(t){modal.innerHTML='<button class="close" aria-label="Закрыть">✕</button>'+t;modal.showModal()}
@@ -127,7 +148,7 @@ let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').inner
 $('#search').disabled=true
 async function init(){
 if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
-else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=26').then(r=>r.json()))))
+else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=27').then(r=>r.json()))))
 window.onhashchange=render;$('#search').disabled=false;$('#date').textContent='Обновлено '+(D.updated||D.versions.at(-1)[1])
 render()}
 init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
