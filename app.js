@@ -11,8 +11,8 @@ function chart(labels,vals){return vals.length?'<div class="chart">'+join(vals.m
 function stage(i){let [name,goal,tasks,n,pic]=D.stages[i],a=tasks.split('|'),status=stageStatus(D.stages[i])
 return line(h(D.stageIds[i]+' ・ '+name),tag(tags[status],status?status==2?1:2:0))+p(goal)+'<progress max="'+a.length+'" value="'+n+'"></progress>'+line('<small>'+n+' из '+a.length+' задач</small>','<b>'+Math.round(n*100/a.length)+'%</b>')+join(a.map((x,j)=>'<div class="task">'+(j<n?'<b>✓</b>':'○')+'　'+x+'</div>'))+p(i===13?'Изолированная проверка • без новой версии основной игры':i?'После v'+D.stageIds[i-1]:'Основа серии v0.4')+photo(pic)}
 function home(){
-let [id,caption]=D.gallery.filter(x=>['valley471','mining471','cliff047','cap463'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
-return '<div class="hero"><img style="transform:scale(1.17)" data-photo="'+id+'" alt="'+caption+'" src="media/'+id+'.webp" srcset="media/'+id+'-sm.webp 720w,media/'+id+'.webp 1920w" sizes="(max-width:820px) 100vw,80vw"><div class="line">'+tag('●　Игра v'+D.version)+'<span class="over">'+D.stages[D.focus.stage][0]+'</span></div><h1>A Game About<br>Removing a Mountain</h1><div>'+D.focus.status+'</div><a href="#roadmap">Дорожная карта　→</a><div class="controls"><small>0'+(hero+1)+' / 04</small><button aria-label="Назад" data-slide="-1">‹</button><button aria-label="Вперёд" data-slide="1">›</button></div></div>'+
+let [id,caption]=D.gallery.filter(x=>['alpinea3vista','alpinea3wall','alpineultrawall','alpinea2wall'].includes(x[0]))[hero],fps=D.bench.map(x=>x[1]),r=D.runs,counts=D.rows.map(a=>a.filter(x=>x.name&&x.a).length),open=D.issues.filter(x=>x[5]!='Исправлено').length
+return '<div class="hero"><img style="transform:scale(1.17)" data-photo="'+id+'" alt="'+caption+'" src="media/'+id+'.webp" srcset="media/'+id+'-sm.webp 720w,media/'+id+'.webp 1920w" sizes="(max-width:820px) 100vw,80vw"><div class="line">'+tag('●　Лаборатория · '+D.gallery.find(x=>x[0]==id)[3].split(' · ')[0])+'<span class="over">'+D.stages[D.focus.stage][0]+'</span></div><h1>A Game About<br>Removing a Mountain</h1><div>'+D.focus.status+'</div><a href="#roadmap">Дорожная карта　→</a><div class="controls"><small>0'+(hero+1)+' / 04</small><button aria-label="Назад" data-slide="-1">‹</button><button aria-label="Вперёд" data-slide="1">›</button></div></div>'+
 grid([metric(6,'Участки горы',num(D.cells),'В текущей горе'),metric(3,'Инструменты',counts[0]-1+'','Без голых рук'),metric(2,'Механики',D.mechanics.filter(x=>x[3]).length,'Реализовано в каталоге'),metric(8,'Открытые баги',open,'В журнале ошибок')],'stats')+
 grid([card(line(h('Текущий этап'),link(1,'Все этапы'))+'<br>'+stage(D.focus.stage)),card(line(h('Производительность'),link(8,'Тесты'))+p('RTX 3050 Ti Laptop · 1080p · цель 60 FPS')+'<span class="metric">'+range(fps,Math.round)+' FPS</span>'+chart(D.bench.map(x=>benchNames[x[0]]),fps.map(Math.round))+p('Запуск сцены в Godot, по 3,2 с. Сравнение EXE ниже.')+checks())],'pair')+
 grid([metric(6,'Породы',D.rocks.length+' / 9','Типов породы'),metric(4,'Логистика',counts[1]-1+'','Без карманов'),metric(5,'Дробилки',counts[2]+'','Ступеней'),metric(14,'Vertical Slice','60 мин','Цель первого часа',7)],'stats')+
@@ -96,7 +96,7 @@ function compare(items,fn,at){let opts=items.map(x=>x[0]);out.innerHTML=title('�
 function versions(){let a=D.versions.slice().reverse();compare(a,version,2);out.insertAdjacentHTML('beforeend',title('История выпусков')+grid(a.map(version)))}
 function gallery(){
 let arr=D.gallery.map(([id,n,k,v])=>[v+' · '+n,id,k])
-compare(arr,x=>card(photo(x[1],false)+x[0]),arr.findIndex(x=>x[1]=='ridge431'))
+compare(arr,x=>card(photo(x[1],false)+x[0]),arr.findIndex(x=>x[1]=='alpinea2wall'))
 out.insertAdjacentHTML('beforeend',title('Материалы')+select('category',['Все категории',...gc])+'<div id="images"></div>')
 function show(){$('#images').innerHTML=grid(arr.filter(x=>!+$('#category').value||x[2]==$('#category').value-1).map(x=>card(photo(x[1])+x[0])),'gallery')}
 $('#category').onchange=show;show()}
@@ -148,7 +148,7 @@ let input=$('dialog input');input.focus();input.oninput=()=>{$('#matches').inner
 $('#search').disabled=true
 async function init(){
 if(location.protocol=='file:'){await new Promise((ok,no)=>{let s=document.createElement('script');s.src='local.js';s.onload=ok;s.onerror=no;document.head.append(s)});D=window.snapshot}
-else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=27').then(r=>r.json()))))
+else D=Object.assign({},...await Promise.all(['metrics','project'].map(n=>fetch('data/'+n+'.json?v=28').then(r=>r.json()))))
 window.onhashchange=render;$('#search').disabled=false;$('#date').textContent='Обновлено '+(D.updated||D.versions.at(-1)[1])
 render()}
 init().catch(e=>{out.textContent='Не удалось прочитать данные';console.error(e)})
